@@ -56,8 +56,8 @@ async def answer_document_question(
     # 1. Embed the question using the existing 384-dim SentenceTransformer
     query_embedding = embed_text(question)
 
-    # 2. Retrieve candidate chunks (fetch slightly more when searching across all docs)
-    fetch_limit = min(max(top_k * 2, top_k), 20)
+    # 2. Retrieve candidate chunks (fetch broader pool for multi-document diversity)
+    fetch_limit = min(max(top_k * 3, 12), 20)
     raw_matches = search_similar_chunks(
         query_embedding=query_embedding,
         top_k=fetch_limit,
@@ -66,7 +66,6 @@ async def answer_document_question(
 
     # 3. Filter out clearly irrelevant chunks using similarity threshold
     min_score = settings.min_similarity_score
-    # Note: unit tests using synthetic identical vectors [0.01]*384 yield score ~1.0
     filtered = [
         match
         for match in raw_matches
@@ -89,7 +88,7 @@ async def answer_document_question(
             "documents_consulted": [],
         }
 
-    # 4. Build clearly attributed multi-document context
+    # 4. Build crisp, unambiguous multi-document context for accurate attribution
     context_parts = []
     documents_consulted: list[str] = []
     seen_docs = set()
@@ -99,21 +98,16 @@ async def answer_document_question(
         if filename not in seen_docs:
             seen_docs.add(filename)
             documents_consulted.append(filename)
-        page_label = (
-            f"Page: {match['page_number']}\n"
-            if match.get("page_number") is not None
-            else ""
-        )
-        context_parts.append(
-            f"[Source {index}]\n"
-            f"Document: {filename}\n"
-            f"{page_label}"
-            f"Chunk: {match.get('chunk_id')}\n"
-            f"Relevance: {match.get('similarity_score')}\n"
-            f"Excerpt:\n{str(match.get('text', ''))[:1600]}\n"
-        )
+        header_parts = [f"[Source {index}]", f"Document: {filename}"]
+        if match.get("page_number") is not None:
+            header_parts.append(f"Page: {match['page_number']}")
+        header_parts.append(f"Passage: {match.get('chunk_id')}")
+        header_parts.append(f"Match: {round(float(match.get('similarity_score') or 0) * 100)}%")
+        header = " | ".join(header_parts)
+        excerpt = str(match.get("text", "")).strip()[:1600]
+        context_parts.append(f"{header}\n\"\"\"\n{excerpt}\n\"\"\"")
 
-    context = "\n".join(context_parts)
+    context = "\n\n".join(context_parts)
 
     # 5. Generate strictly grounded answer via local Ollama
     answer = await generate_answer(

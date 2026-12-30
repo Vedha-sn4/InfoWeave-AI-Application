@@ -400,6 +400,231 @@
         }
     }
 
+    // =========================================================================
+    // 2.5 SAFE MARKDOWN RENDERER (XSS-safe DOM nodes, zero innerHTML)
+    // =========================================================================
+
+    function appendInlineFormatted(parent, text, onCitationClick) {
+        // Matches: [Source N], **bold**, *italic*, `code`, [label](https://...)
+        const tokenRegex = /(\[Source\s+(\d+(?:\s*,\s*\d+)*)\]|\*\*([^*]+)\*\*|__([^_]+)__|`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(?<!\*)\*([^*\n]+)\*(?!\*))/gi;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = tokenRegex.exec(text)) !== null) {
+            if (match.index > lastIndex) {
+                parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+            }
+            if (match[2]) {
+                // [Source 1] or [Source 1, 2]
+                const nums = match[2].split(",").map((n) => n.trim()).filter(Boolean);
+                nums.forEach((num, idx) => {
+                    const chip = el("button", "inline-citation-chip", `Source ${num}`);
+                    chip.type = "button";
+                    chip.title = `Jump to Source ${num}`;
+                    if (typeof onCitationClick === "function") {
+                        chip.addEventListener("click", () => onCitationClick(Number(num)));
+                    }
+                    parent.appendChild(chip);
+                    if (idx < nums.length - 1) parent.appendChild(document.createTextNode(" "));
+                });
+            } else if (match[3] || match[4]) {
+                const strong = document.createElement("strong");
+                strong.textContent = match[3] || match[4];
+                parent.appendChild(strong);
+            } else if (match[5]) {
+                const code = document.createElement("code");
+                code.className = "md-inline-code";
+                code.textContent = match[5];
+                parent.appendChild(code);
+            } else if (match[6] && match[7]) {
+                const link = document.createElement("a");
+                link.href = match[7];
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.className = "md-link";
+                link.textContent = match[6];
+                parent.appendChild(link);
+            } else if (match[8]) {
+                const em = document.createElement("em");
+                em.textContent = match[8];
+                parent.appendChild(em);
+            }
+            lastIndex = tokenRegex.lastIndex;
+        }
+        if (lastIndex < text.length) {
+            parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
+    }
+
+    function isTableSeparator(line) {
+        return /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(line.trim());
+    }
+
+    function splitTableRow(line) {
+        return line
+            .trim()
+            .replace(/^\|/, "")
+            .replace(/\|$/, "")
+            .split("|")
+            .map((cell) => cell.trim());
+    }
+
+    function renderSafeMarkdown(container, rawText, onCitationClick) {
+        container.replaceChildren();
+        const text = String(rawText || "").replace(/\r\n/g, "\n").trim();
+        if (!text) return;
+
+        const lines = text.split("\n");
+        let i = 0;
+
+        while (i < lines.length) {
+            const line = lines[i];
+            const trimmed = line.trim();
+
+            if (!trimmed) {
+                i += 1;
+                continue;
+            }
+
+            // Fenced code block
+            if (trimmed.startsWith("```")) {
+                const codeLines = [];
+                i += 1;
+                while (i < lines.length && !lines[i].trim().startsWith("```")) {
+                    codeLines.push(lines[i]);
+                    i += 1;
+                }
+                i += 1;
+                const pre = el("pre", "md-code-block");
+                const code = document.createElement("code");
+                code.textContent = codeLines.join("\n");
+                pre.appendChild(code);
+                container.appendChild(pre);
+                continue;
+            }
+
+            // Horizontal rule
+            if (/^([-*_])\1{2,}$/.test(trimmed)) {
+                container.appendChild(el("hr", "md-hr"));
+                i += 1;
+                continue;
+            }
+
+            // Heading (# .. ####)
+            const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+            if (headingMatch) {
+                const level = Math.min(headingMatch[1].length + 2, 6);
+                const h = el(`h${level}`, `md-heading md-h${headingMatch[1].length}`);
+                appendInlineFormatted(h, headingMatch[2].trim(), onCitationClick);
+                container.appendChild(h);
+                i += 1;
+                continue;
+            }
+
+            // Markdown table
+            if (trimmed.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+                const headerCells = splitTableRow(lines[i]);
+                i += 2;
+                const rows = [];
+                while (i < lines.length && lines[i].trim().includes("|") && lines[i].trim() !== "") {
+                    rows.push(splitTableRow(lines[i]));
+                    i += 1;
+                }
+                const wrap = el("div", "md-table-wrap");
+                const table = el("table", "md-table");
+                const thead = document.createElement("thead");
+                const trHead = document.createElement("tr");
+                headerCells.forEach((cell) => {
+                    const th = document.createElement("th");
+                    appendInlineFormatted(th, cell, onCitationClick);
+                    trHead.appendChild(th);
+                });
+                thead.appendChild(trHead);
+                table.appendChild(thead);
+
+                const tbody = document.createElement("tbody");
+                rows.forEach((row) => {
+                    const tr = document.createElement("tr");
+                    for (let c = 0; c < headerCells.length; c++) {
+                        const td = document.createElement("td");
+                        appendInlineFormatted(td, row[c] || "", onCitationClick);
+                        tr.appendChild(td);
+                    }
+                    tbody.appendChild(tr);
+                });
+                table.appendChild(tbody);
+                wrap.appendChild(table);
+                container.appendChild(wrap);
+                continue;
+            }
+
+            // Blockquote
+            if (trimmed.startsWith(">")) {
+                const quoteLines = [];
+                while (i < lines.length && lines[i].trim().startsWith(">")) {
+                    quoteLines.push(lines[i].trim().replace(/^>\s?/, ""));
+                    i += 1;
+                }
+                const bq = el("blockquote", "md-blockquote");
+                appendInlineFormatted(bq, quoteLines.join(" "), onCitationClick);
+                container.appendChild(bq);
+                continue;
+            }
+
+            // Unordered list
+            if (/^[-*•]\s+/.test(trimmed)) {
+                const ul = el("ul", "md-list md-ul");
+                while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+                    const li = document.createElement("li");
+                    appendInlineFormatted(li, lines[i].trim().replace(/^[-*•]\s+/, ""), onCitationClick);
+                    ul.appendChild(li);
+                    i += 1;
+                }
+                container.appendChild(ul);
+                continue;
+            }
+
+            // Ordered list
+            if (/^\d+[.)]\s+/.test(trimmed)) {
+                const ol = el("ol", "md-list md-ol");
+                while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+                    const li = document.createElement("li");
+                    appendInlineFormatted(li, lines[i].trim().replace(/^\d+[.)]\s+/, ""), onCitationClick);
+                    ol.appendChild(li);
+                    i += 1;
+                }
+                container.appendChild(ol);
+                continue;
+            }
+
+            // Regular paragraph (group consecutive non-block lines)
+            const paraLines = [];
+            while (i < lines.length) {
+                const curr = lines[i].trim();
+                if (
+                    !curr ||
+                    curr.startsWith("#") ||
+                    curr.startsWith("```") ||
+                    curr.startsWith(">") ||
+                    /^[-*•]\s+/.test(curr) ||
+                    /^\d+[.)]\s+/.test(curr) ||
+                    /^([-*_])\1{2,}$/.test(curr) ||
+                    (curr.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+                ) {
+                    break;
+                }
+                paraLines.push(curr);
+                i += 1;
+            }
+            const p = el("p", "md-p");
+            paraLines.forEach((pLine, idx) => {
+                appendInlineFormatted(p, pLine, onCitationClick);
+                if (idx < paraLines.length - 1) p.appendChild(document.createElement("br"));
+            });
+            container.appendChild(p);
+        }
+    }
+
     function appendRichChatMessage(message, sender, sources = [], isError = false) {
         const chatMessages = document.getElementById("chat-messages");
         if (!chatMessages) return;
@@ -407,29 +632,45 @@
         if (placeholder) placeholder.classList.add("hidden");
 
         const article = el("article", `message ${sender === "user" ? "user-message" : "ai-message"}${isError ? " message-error" : ""}`);
-        article.append(
-            el("span", "message-label", sender === "user" ? "You" : "InfoWeave AI"),
-            el("div", "message-content", message)
-        );
+        article.appendChild(el("span", "message-label", sender === "user" ? "You" : "InfoWeave AI"));
+
+        const contentEl = el("div", `message-content${sender === "ai" && !isError ? " md-content" : ""}`);
+        const sourceCardRefs = new Map();
+
+        const jumpToCitation = (refNum) => {
+            const target = sourceCardRefs.get(refNum);
+            if (!target) return;
+            const details = target.querySelector("details");
+            if (details) details.open = true;
+            target.classList.add("source-highlight");
+            target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            setTimeout(() => target.classList.remove("source-highlight"), 1800);
+        };
+
+        if (sender === "ai" && !isError) {
+            renderSafeMarkdown(contentEl, message, jumpToCitation);
+        } else {
+            contentEl.textContent = message;
+        }
+        article.appendChild(contentEl);
 
         if (sender === "ai" && Array.isArray(sources) && sources.length) {
             const section = el("section", "source-section");
-            section.appendChild(el("div", "source-heading", "SOURCES"));
+            section.appendChild(el("div", "source-heading", `SOURCES (${sources.length})`));
             sources.forEach((source, index) => {
-                const item = el("div", "source-item");
-                const topRow = el("div", "source-row-head");
                 const refNum = source.reference || index + 1;
-                const pagePart = source.page_number ? ` · Page ${source.page_number}` : "";
-                const scorePart =
-                    typeof source.similarity_score === "number"
-                        ? ` · ${(source.similarity_score * 100).toFixed(0)}% match`
-                        : "";
-                const docName = el("strong", "", `[${refNum}] ${source.filename || "Unknown document"}`);
-                const refMeta = el("span", "", `Passage ${source.chunk_id ?? "—"}${pagePart}${scorePart}`);
-                topRow.append(docName, refMeta);
+                const item = el("div", "source-item");
+                item.dataset.sourceRef = String(refNum);
+                sourceCardRefs.set(refNum, item);
+
+                const topRow = el("div", "source-row-head");
+                const refBadge = el("span", "source-ref-badge", `[${refNum}]`);
+                const docName = el("strong", "source-filename", source.filename || "Unknown document");
+                docName.title = source.filename || "Unknown document";
+                topRow.append(refBadge, docName);
 
                 if (source.document_id) {
-                    const openDocBtn = el("button", "source-open-link", "Open doc");
+                    const openDocBtn = el("button", "source-open-link", "Open document ↗");
                     openDocBtn.type = "button";
                     openDocBtn.addEventListener("click", () => {
                         const found = (window.documentsCache || []).find((d) => d.id === source.document_id);
@@ -442,7 +683,15 @@
                     topRow.appendChild(openDocBtn);
                 }
 
-                item.appendChild(topRow);
+                const metaParts = [];
+                if (source.page_number) metaParts.push(`Page ${source.page_number}`);
+                metaParts.push(`Passage ${source.chunk_id ?? "—"}`);
+                if (typeof source.similarity_score === "number") {
+                    metaParts.push(`${Math.round(source.similarity_score * 100)}% match`);
+                }
+                const metaRow = el("div", "source-meta-row", metaParts.join(" · "));
+
+                item.append(topRow, metaRow);
 
                 if (source.relevant_text) {
                     const details = el("details", "source-details");
