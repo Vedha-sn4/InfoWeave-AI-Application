@@ -1,0 +1,21 @@
+# Example Cloudflare Tunnel configuration for zero-cost HTTPS access
+# to your LOCAL FastAPI backend ONLY (port 8000).
+#
+# SECURITY:
+#   - NEVER expose Ollama port 11434.
+#   - NEVER expose PostgreSQL port 5432.
+#   - NEVER expose Qdrant directly.
+#   - Always set API_ACCESS_KEY in backend/.env when using a public tunnel!
+#
+# Replace TUNNEL_ID and your-domain.example with your Cloudflare values.
+# Credentials JSON lives in C:\Users\<USER>\.cloudflared\<TUNNEL_ID>.json
+
+tunnel: YOUR_TUNNEL_ID
+credentials-file: C:\Users\YOUR_USER\.cloudflared\YOUR_TUNNEL_ID.json
+
+ingress:
+  - hostname: infoweave-api.your-domain.example
+    service: http://127.0.0.1:8000
+    originRequest:
+      connectTimeout: 30s
+  - service: http_status:404

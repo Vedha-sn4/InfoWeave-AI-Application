@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
     <div class="app-shell">
@@ -23,6 +23,8 @@
                 <a class="nav-link active" href="#overview" data-page-link="overview" aria-current="page">Overview</a>
                 <a class="nav-link" href="#documents" data-page-link="documents">Documents</a>
                 <a class="nav-link" href="#assistant" data-page-link="assistant">AI Assistant</a>
+                <a class="nav-link" href="#tasks" data-page-link="tasks">Tasks</a>
+                <a class="nav-link" href="#graph" data-page-link="graph">Knowledge Graph</a>
                 <a class="nav-link" href="#intelligence" data-page-link="intelligence">Intelligence</a>
                 <a class="nav-link" href="#settings" data-page-link="settings">Settings</a>
             </nav>
@@ -59,25 +61,85 @@
                     <article class="stat-card"><span class="stat-icon success">✦</span><p>Knowledge base</p><strong class="stat-value-small" id="ai-memory-status">Checking</strong><small id="knowledge-detail">Connecting to vector store</small></article>
                 </div>
 
+                <div class="stats-grid stats-grid-secondary" aria-label="Intelligence metrics">
+                    <article class="stat-card"><span class="stat-icon">◎</span><p>Extracted entities</p><strong id="stat-entities-count">—</strong><small id="stat-entities-foot">Across knowledge graph</small></article>
+                    <article class="stat-card"><span class="stat-icon amber">☑</span><p>Total tasks</p><strong id="stat-tasks-total">—</strong><small id="stat-tasks-foot">From documents &amp; manual</small></article>
+                    <article class="stat-card"><span class="stat-icon danger">!</span><p>Overdue tasks</p><strong id="stat-overdue-count">—</strong><small id="stat-overdue-foot">Needs attention</small></article>
+                    <article class="stat-card"><span class="stat-icon success">₹</span><p>Financial values</p><strong id="stat-financial-count">—</strong><small id="stat-financial-foot">Extracted amounts</small></article>
+                </div>
+
+                <div class="panel overview-toolbar">
+                    <span>Analytics timeframe (live PostgreSQL records)</span>
+                    <select id="dashboard-range" aria-label="Dashboard timeframe">
+                        <option value="0" selected>All time</option>
+                        <option value="7">Last 7 days</option>
+                        <option value="14">Last 14 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                </div>
+
+                <div class="analytics-grid">
+                    <section class="panel analytics-card">
+                        <div class="panel-heading"><div><p class="section-kicker">PIPELINE</p><h2>Document processing</h2></div></div>
+                        <div id="chart-doc-status" class="analytics-body"><p class="empty-state">Loading…</p></div>
+                    </section>
+                    <section class="panel analytics-card">
+                        <div class="panel-heading"><div><p class="section-kicker">ACTION ITEMS</p><h2>Task status</h2></div><button class="text-button" type="button" data-open-page="tasks">Manage →</button></div>
+                        <div id="chart-task-status" class="analytics-body"><p class="empty-state">Loading…</p></div>
+                    </section>
+                    <section class="panel analytics-card">
+                        <div class="panel-heading"><div><p class="section-kicker">URGENCY</p><h2>Task priority</h2></div></div>
+                        <div id="chart-task-priority" class="analytics-body"><p class="empty-state">Loading…</p></div>
+                    </section>
+                </div>
+
+                <div class="overview-grid">
+                    <section class="panel analytics-card">
+                        <div class="panel-heading"><div><p class="section-kicker">ACTIVITY</p><h2>Document uploads</h2></div></div>
+                        <div id="chart-upload-activity" class="analytics-body"><p class="empty-state">Loading…</p></div>
+                    </section>
+                    <section class="panel analytics-card">
+                        <div class="panel-heading"><div><p class="section-kicker">KNOWLEDGE GRAPH</p><h2>Entity distribution</h2></div><button class="text-button" type="button" data-open-page="graph">Open graph →</button></div>
+                        <div id="chart-entity-dist" class="analytics-body"><p class="empty-state">Loading…</p></div>
+                    </section>
+                </div>
+
                 <div class="overview-grid">
                     <section class="panel">
                         <div class="panel-heading"><div><p class="section-kicker">YOUR LIBRARY</p><h2>Recent uploads</h2></div><button class="text-button" type="button" data-open-page="documents">View all →</button></div>
                         <div id="overview-documents" class="overview-documents"><p class="empty-state">Loading your library…</p></div>
                     </section>
                     <section class="panel">
+                        <div class="panel-heading"><div><p class="section-kicker">DEADLINES</p><h2>Upcoming deadlines</h2></div><button class="text-button" type="button" data-open-page="tasks">View tasks →</button></div>
+                        <div id="overview-deadlines" class="overview-insights"><p class="empty-state">Loading deadlines…</p></div>
+                    </section>
+                </div>
+
+                <div class="overview-grid">
+                    <section class="panel">
                         <div class="panel-heading"><div><p class="section-kicker">PERSONAL INTELLIGENCE</p><h2>Recent insights</h2></div><button class="text-button" type="button" data-open-page="intelligence">Explore →</button></div>
                         <div id="overview-insights" class="overview-insights"><p class="empty-state">Loading your insights…</p></div>
                     </section>
+                    <section class="panel">
+                        <div class="panel-heading"><div><p class="section-kicker">FINANCE</p><h2>Extracted monetary values</h2></div><button class="text-button" type="button" data-open-page="intelligence">View all →</button></div>
+                        <div id="overview-financial" class="overview-insights"><p class="empty-state">Loading financial values…</p></div>
+                    </section>
                 </div>
+
+                <section class="panel">
+                    <div class="panel-heading"><div><p class="section-kicker">AUDIT TRAIL</p><h2>Recent activity</h2></div></div>
+                    <div id="overview-activity" class="activity-feed"><p class="empty-state">Loading recent activity…</p></div>
+                </section>
             </section>
 
             <section class="page-section" id="page-documents" data-page="documents" hidden>
-                <div class="section-intro"><div><p class="eyebrow">YOUR LIBRARY</p><h2>Documents</h2><p>Upload and manage the files that power your private knowledge base.</p></div><button class="primary-button" id="upload-button" type="button">＋ Add documents</button></div>
+                <div class="section-intro"><div><p class="eyebrow">YOUR LIBRARY</p><h2>Documents</h2><p>Upload and manage the files that power your private knowledge base. Click Details on any document to view or regenerate its AI summary.</p></div><button class="primary-button" id="upload-button" type="button">＋ Add documents</button></div>
                 <input type="file" id="document-input" hidden accept=".pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
                 <div class="panel document-panel">
                     <label class="document-search"><span aria-hidden="true">⌕</span><span class="visually-hidden">Search documents by filename</span><input id="document-search" type="search" placeholder="Search your documents…" autocomplete="off"><kbd>Ctrl K</kbd></label>
                     <div class="drop-zone" id="drop-zone" tabindex="0" role="group" aria-label="Choose documents to upload or drop files here">
-                        <span class="drop-icon" aria-hidden="true">↑</span><div><strong>Drop files to add them</strong><small>PDF, DOCX or TXT · 10 MB max per file</small></div><button class="secondary-button" id="browse-files" type="button">Browse files</button>
+                        <span class="drop-icon" aria-hidden="true">↑</span><div><strong>Drop files to add them</strong><small>PDF, DOCX or TXT · 10 MB max per file · Auto-summarizes when local Ollama is running</small></div><button class="secondary-button" id="browse-files" type="button">Browse files</button>
                     </div>
                     <div class="upload-progress-wrap" id="upload-progress-wrap" hidden><div class="upload-progress-heading"><span id="upload-progress-label">Preparing upload…</span><span id="upload-progress-percent">0%</span></div><progress id="upload-progress" max="100" value="0">0%</progress></div>
                     <p id="document-feedback" class="feedback" role="status" aria-live="polite"></p>
@@ -87,17 +149,140 @@
             </section>
 
             <section class="page-section" id="page-assistant" data-page="assistant" hidden>
-                <div class="section-intro"><div><p class="eyebrow">GROUNDED IN YOUR FILES</p><h2>AI Assistant</h2><p>Ask a question and get a concise answer with traceable sources.</p></div><span class="ai-tag"><span></span> RAG ENABLED</span></div>
-                <section class="panel assistant-panel">
-                    <div class="chat-placeholder" id="chat-placeholder"><span class="assistant-mark" aria-hidden="true">✦</span><h3>What would you like to know?</h3><p>Answers are grounded in your indexed documents, with source references kept separate.</p><div class="suggestion-row"><button type="button" class="suggestion-chip">Summarize my latest upload</button><button type="button" class="suggestion-chip">What deadlines should I know about?</button></div></div>
-                    <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Conversation"></div>
-                    <form class="chat-input" id="chat-form"><label class="visually-hidden" for="chat-input">Ask a question about your documents</label><input type="text" id="chat-input" placeholder="Ask anything about your documents…" autocomplete="off" maxlength="2000"><button id="send-button" type="submit"><span>Send</span><span aria-hidden="true">↑</span></button></form>
-                    <p class="chat-disclaimer">Answers are grounded in your documents. Always verify important details.</p>
-                </section>
+                <div class="section-intro"><div><p class="eyebrow">GROUNDED IN YOUR FILES</p><h2>AI Assistant</h2><p>Ask questions across one or multiple documents with traceable page citations and saved conversations.</p></div><span class="ai-tag" id="assistant-ollama-tag"><span></span> RAG ENABLED</span></div>
+                <div class="assistant-layout">
+                    <aside class="panel conversation-sidebar" aria-label="Saved conversations">
+                        <div class="conversation-sidebar-head">
+                            <h3>Conversations</h3>
+                            <button class="secondary-button compact-btn" id="new-conversation-btn" type="button">＋ New</button>
+                        </div>
+                        <div id="conversation-list" class="conversation-list"><p class="empty-state">Loading…</p></div>
+                    </aside>
+                    <section class="panel assistant-panel">
+                        <div class="assistant-scope-bar">
+                            <span class="scope-label">Scope:</span>
+                            <div id="assistant-doc-selector" class="doc-scope-chips"></div>
+                        </div>
+                        <div class="chat-placeholder" id="chat-placeholder"><span class="assistant-mark" aria-hidden="true">✦</span><h3>What would you like to know?</h3><p>Answers are grounded in your indexed documents using local Ollama, with traceable source excerpts and page references.</p><div class="suggestion-row"><button type="button" class="suggestion-chip">Summarize my latest upload</button><button type="button" class="suggestion-chip">What deadlines should I know about?</button><button type="button" class="suggestion-chip">Compare key points across all documents</button></div></div>
+                        <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Conversation"></div>
+                        <form class="chat-input" id="chat-form"><label class="visually-hidden" for="chat-input">Ask a question about your documents</label><input type="text" id="chat-input" placeholder="Ask anything about your selected documents…" autocomplete="off" maxlength="2000"><button id="send-button" type="submit"><span>Send</span><span aria-hidden="true">↑</span></button></form>
+                        <p class="chat-disclaimer">Answers are generated locally by Ollama and grounded in your documents. Verify critical details against source excerpts.</p>
+                    </section>
+                </div>
+            </section>
+
+            <section class="page-section" id="page-tasks" data-page="tasks" hidden>
+                <div class="section-intro">
+                    <div>
+                        <p class="eyebrow">SMART ACTION ITEMS</p>
+                        <h2>Tasks &amp; Deadlines</h2>
+                        <p>Extracted automatically from your documents without inventing dates or assignees. Manually edited tasks are always preserved.</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="secondary-button" id="enable-reminders-button" type="button">Reminders</button>
+                        <button class="secondary-button" id="extract-tasks-button" type="button">Extract from docs</button>
+                        <button class="primary-button" id="add-task-button" type="button">＋ New task</button>
+                    </div>
+                </div>
+
+                <div class="task-stats-row">
+                    <div class="panel mini-stat"><small>Total tasks</small><strong id="task-stat-total">0</strong></div>
+                    <div class="panel mini-stat"><small>Pending</small><strong id="task-stat-pending">0</strong></div>
+                    <div class="panel mini-stat"><small>In progress</small><strong id="task-stat-progress" class="text-amber">0</strong></div>
+                    <div class="panel mini-stat"><small>Completed</small><strong id="task-stat-completed" class="text-green">0</strong></div>
+                    <div class="panel mini-stat"><small>Overdue</small><strong id="task-stat-overdue" class="text-red">0</strong></div>
+                </div>
+
+                <div class="panel task-toolbar">
+                    <input id="task-search" type="search" placeholder="Search tasks, assignees, projects…" autocomplete="off">
+                    <select id="task-filter-status" aria-label="Filter by status">
+                        <option value="">All statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="overdue">Overdue</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                    <select id="task-filter-priority" aria-label="Filter by priority">
+                        <option value="">All priorities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <select id="task-filter-due" aria-label="Filter by due date">
+                        <option value="">All dates</option>
+                        <option value="overdue">Overdue</option>
+                        <option value="week">Due in 7 days</option>
+                        <option value="upcoming">Due in 30 days</option>
+                    </select>
+                    <div class="view-toggle" role="group" aria-label="Task view mode">
+                        <button type="button" id="task-view-list" class="active">List</button>
+                        <button type="button" id="task-view-timeline">Timeline</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <p id="task-feedback" class="feedback" role="status" aria-live="polite"></p>
+                    <div id="task-list-container" class="task-list-wrap"><p class="empty-state">Loading tasks…</p></div>
+                    <p class="reminder-note">Browser deadline reminders run locally at ₹0 cost while this tab is open. When your computer or browser is offline, reminders pause until you return.</p>
+                </div>
+            </section>
+
+            <section class="page-section" id="page-graph" data-page="graph" hidden>
+                <div class="section-intro">
+                    <div>
+                        <p class="eyebrow">CONNECTED KNOWLEDGE</p>
+                        <h2>Knowledge Graph</h2>
+                        <p>Explore people, organizations, projects, tasks, events, dates and documents stored in PostgreSQL. Click any node to inspect its links.</p>
+                    </div>
+                    <div class="header-actions">
+                        <span class="ai-tag"><strong id="graph-node-count">0</strong> nodes · <strong id="graph-edge-count">0</strong> links</span>
+                        <button class="primary-button" id="graph-rebuild-button" type="button">↻ Rebuild graph</button>
+                    </div>
+                </div>
+
+                <div class="panel task-toolbar">
+                    <input id="graph-search" type="search" placeholder="Search entities by name…" autocomplete="off">
+                    <select id="graph-filter-type" aria-label="Filter entities by type">
+                        <option value="">All entity types</option>
+                        <option value="person">People</option>
+                        <option value="organization">Organizations</option>
+                        <option value="project">Projects</option>
+                        <option value="task">Tasks</option>
+                        <option value="event">Events</option>
+                        <option value="document">Documents</option>
+                        <option value="date">Dates</option>
+                    </select>
+                </div>
+                <p id="graph-feedback" class="feedback" role="status" aria-live="polite"></p>
+
+                <div class="graph-layout">
+                    <div class="panel graph-canvas-panel">
+                        <div class="graph-canvas-wrap">
+                            <canvas id="knowledge-graph-canvas" aria-label="Interactive knowledge graph"></canvas>
+                            <div class="graph-empty-overlay" id="graph-empty" hidden>No graph entities yet. Click "Rebuild graph" to connect your existing documents and insights.</div>
+                            <div class="graph-controls-overlay">
+                                <button class="icon-button" id="graph-zoom-in" type="button" aria-label="Zoom in">＋</button>
+                                <button class="icon-button" id="graph-zoom-out" type="button" aria-label="Zoom out">−</button>
+                                <button class="icon-button" id="graph-reset" type="button" aria-label="Reset view">↺</button>
+                            </div>
+                        </div>
+                        <div id="graph-legend" class="graph-legend"></div>
+                    </div>
+                    <aside class="panel graph-detail-panel" id="graph-entity-detail">
+                        <p class="section-kicker">ENTITY INSPECTOR</p>
+                        <h3 class="graph-detail-title">Select a node</h3>
+                        <p class="settings-note">Click any circle in the graph to inspect connected documents, tasks, organizations, and relationships.</p>
+                    </aside>
+                </div>
             </section>
 
             <section class="page-section" id="page-intelligence" data-page="intelligence" hidden>
-                <div class="section-intro"><div><p class="eyebrow">PERSONAL INTELLIGENCE</p><h2>Details worth remembering</h2><p>Dates, people, tasks and amounts found in your documents. Nothing is inferred beyond the source text.</p></div></div>
+                <div class="section-intro">
+                    <div><p class="eyebrow">PERSONAL INTELLIGENCE</p><h2>Details worth remembering</h2><p>Dates, people, tasks and amounts found in your documents. Nothing is inferred beyond the source text.</p></div>
+                    <button class="secondary-button" id="sync-intelligence-btn" type="button">Sync to Tasks &amp; Graph</button>
+                </div>
+                <p id="intelligence-feedback" class="feedback" role="status" aria-live="polite"></p>
                 <div class="panel intelligence-toolbar">
                     <label for="intelligence-range">Show</label><select id="intelligence-range"><option value="7">Next 7 days</option><option value="14">Next 14 days</option><option value="30">Next 30 days</option><option value="all" selected>All time</option></select>
                     <button class="icon-button" id="intelligence-previous" type="button" aria-label="Previous date range">←</button><span id="intelligence-period" class="period-label">All time</span><button class="icon-button" id="intelligence-next" type="button" aria-label="Next date range">→</button>
@@ -111,7 +296,25 @@
             </section>
 
             <section class="page-section" id="page-settings" data-page="settings" hidden>
-                <div class="section-intro"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Settings</h2><p>Manage your profile, preferences and account security.</p></div></div>
+                <div class="section-intro"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Settings</h2><p>Manage your profile, preferences, local AI diagnostics and account security.</p></div></div>
+
+                <section class="panel settings-card">
+                    <div class="panel-heading"><div><p class="section-kicker">SYSTEM &amp; ZERO-COST DEPLOYMENT</p><h2>Backend &amp; local AI connection</h2></div></div>
+                    <div class="diag-grid">
+                        <div class="diag-cell"><small>API Base URL</small><strong id="diag-api-url">—</strong></div>
+                        <div class="diag-cell"><small>FastAPI Backend</small><strong id="diag-backend">Checking…</strong></div>
+                        <div class="diag-cell"><small>PostgreSQL Database</small><strong id="diag-db">Checking…</strong></div>
+                        <div class="diag-cell"><small>Qdrant Vector Store</small><strong id="diag-qdrant">Checking…</strong></div>
+                        <div class="diag-cell"><small>Local Ollama LLM</small><strong id="diag-ollama">Checking…</strong></div>
+                    </div>
+                    <p class="settings-note">For remote access via Cloudflare Tunnel, your Windows PC must be powered on and running FastAPI + Ollama. If your backend enables <code>API_ACCESS_KEY</code>, enter it below (kept only for this browser session).</p>
+                    <div class="settings-form compact-form">
+                        <label>Optional remote API access key<input id="remote-api-key-input" type="password" placeholder="Leave blank for local dev" autocomplete="off"></label>
+                        <button class="secondary-button" id="save-api-key-btn" type="button">Apply &amp; test</button>
+                    </div>
+                    <p id="connection-feedback" class="feedback" role="status"></p>
+                </section>
+
                 <section class="panel auth-panel" id="auth-panel">
                     <div class="panel-heading"><div><p class="section-kicker">SECURE ACCOUNT</p><h2 id="auth-title">Sign in to your account</h2></div></div>
                     <p class="settings-note">Create a password-protected account to save personal settings. Passwords are never stored in plaintext.</p>
@@ -163,12 +366,36 @@
                 </div>
             </section>
 
-            <footer class="footer"><span>InfoWeave AI</span><span>Private by design · Your documents stay in your workspace</span></footer>
+            <footer class="footer"><span>InfoWeave AI</span><span>Private by design · Powered locally by Ollama, PostgreSQL &amp; Qdrant</span></footer>
         </main>
     </div>
-    <dialog id="document-dialog" class="detail-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close document details">×</button></form><div id="document-detail-content"></div></dialog>
-    <script src="js/api.js?v=3"></script>
-    <script src="js/dashboard.js?v=5"></script>
-    <script src="js/main.js?v=2"></script>
+
+    <dialog id="document-dialog" class="detail-dialog detail-dialog-wide"><form method="dialog"><button class="dialog-close" aria-label="Close document details">×</button></form><div id="document-detail-content"></div></dialog>
+
+    <dialog id="task-dialog" class="detail-dialog">
+        <form method="dialog"><button class="dialog-close" aria-label="Close task dialog">×</button></form>
+        <h2 id="task-dialog-title">Create task</h2>
+        <form id="task-form" class="settings-form">
+            <label class="full-field">Task title<input name="title" required maxlength="300" placeholder="e.g., Submit Q4 financial review"></label>
+            <label class="full-field">Description<textarea name="description" class="textarea-field" maxlength="4000" placeholder="Optional details…"></textarea></label>
+            <label>Assigned person<input name="assignee" maxlength="160" placeholder="Leave blank if unassigned"></label>
+            <label>Organization<input name="organization" maxlength="160"></label>
+            <label>Project<input name="project" maxlength="160"></label>
+            <label>Due date<input name="due_date" type="date"></label>
+            <label>Priority<select name="priority"><option value="critical">Critical</option><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></label>
+            <label>Status<select name="status"><option value="pending" selected>Pending</option><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="overdue">Overdue</option></select></label>
+            <label class="full-field">Source document<select name="document_id"></select></label>
+            <p class="form-feedback full-field" id="task-form-feedback" role="status"></p>
+            <div class="form-actions full-field"><button class="primary-button" type="submit">Save task</button></div>
+        </form>
+    </dialog>
+
+    <script src="config.js?v=1"></script>
+    <script src="js/api.js?v=4"></script>
+    <script src="js/charts.js?v=1"></script>
+    <script src="js/graph.js?v=1"></script>
+    <script src="js/features.js?v=1"></script>
+    <script src="js/dashboard.js?v=6"></script>
+    <script src="js/main.js?v=3"></script>
 </body>
 </html>

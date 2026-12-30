@@ -61,7 +61,9 @@ function initializeDashboard() {
     document.getElementById("refresh-documents").addEventListener("click", () => {
         loadDocuments(document.getElementById("document-search").value);
     });
-    document.getElementById("chat-form").addEventListener("submit", handleChatSubmission);
+    if (!window.InfoWeaveFeatures) {
+        document.getElementById("chat-form").addEventListener("submit", handleChatSubmission);
+    }
     document.querySelectorAll(".suggestion-chip").forEach((button) => {
         button.addEventListener("click", () => {
             document.getElementById("chat-input").value = button.textContent;
@@ -80,14 +82,19 @@ function initializeDashboard() {
     document.getElementById("intelligence-previous").addEventListener("click", () => shiftIntelligenceRange(-1));
     document.getElementById("intelligence-next").addEventListener("click", () => shiftIntelligenceRange(1));
     initializeSettings();
-    restoreChatHistory();
+    if (!window.InfoWeaveFeatures) {
+        restoreChatHistory();
+    }
+    if (window.InfoWeaveFeatures) {
+        window.InfoWeaveFeatures.initializeFeatures();
+    }
     navigateTo(location.hash.slice(1) || "overview", false);
     Promise.all([loadDocuments(), loadIntelligence()]).then(migrateLegacyInsights);
     updateIntelligencePeriod();
 }
 
 function navigateTo(page, updateHash = true) {
-    const validPages = ["overview", "documents", "assistant", "intelligence", "settings"];
+    const validPages = ["overview", "documents", "assistant", "tasks", "graph", "intelligence", "settings"];
     const selected = validPages.includes(page) ? page : "overview";
     document.querySelectorAll("[data-page]").forEach((section) => {
         const active = section.dataset.page === selected;
@@ -104,12 +111,30 @@ function navigateTo(page, updateHash = true) {
         overview: "Overview",
         documents: "Documents",
         assistant: "AI Assistant",
+        tasks: "Tasks & Deadlines",
+        graph: "Knowledge Graph",
         intelligence: "Intelligence",
         settings: "Settings"
     };
     document.getElementById("page-title").textContent = titles[selected];
     if (updateHash && location.hash !== `#${selected}`) history.replaceState(null, "", `#${selected}`);
     if (selected === "settings" && sessionStorage.getItem(SESSION_TOKEN_KEY)) loadAccountSettings();
+    if (selected === "settings" && window.InfoWeaveFeatures) {
+        window.InfoWeaveFeatures.updateConnectionDiagnostics(window.INFOWEAVE_HEALTH || null);
+    }
+    if (selected === "assistant" && window.InfoWeaveFeatures) {
+        window.InfoWeaveFeatures.renderAssistantDocSelector();
+        window.InfoWeaveFeatures.loadConversations(false);
+    }
+    if (selected === "tasks" && window.InfoWeaveFeatures) {
+        window.InfoWeaveFeatures.loadTasks();
+    }
+    if (selected === "graph" && window.InfoWeaveFeatures) {
+        window.InfoWeaveFeatures.loadKnowledgeGraph();
+    }
+    if (selected === "overview" && window.InfoWeaveFeatures) {
+        window.InfoWeaveFeatures.loadDashboardAnalytics();
+    }
 }
 
 function setFeedback(element, message, state = "") {
@@ -182,6 +207,10 @@ async function uploadAndProcessFile(file) {
         setUploadProgress(true, 100, "Complete");
         setDocumentFeedback(feedback, state);
         await Promise.all([loadDocuments(document.getElementById("document-search").value), loadIntelligence()]);
+        if (window.InfoWeaveFeatures) {
+            window.InfoWeaveFeatures.loadDashboardAnalytics();
+            window.InfoWeaveFeatures.loadTasks();
+        }
     } catch (error) {
         setDocumentFeedback(`Could not add ${file.name}: ${error.message}`, "feedback-error");
         console.error("Document upload/indexing error:", error);
@@ -195,14 +224,19 @@ async function loadDocuments(search = "") {
     try {
         const result = await listDocuments();
         documentsCache = result.documents || [];
+        window.documentsCache = documentsCache;
         updateDashboardStats(result);
         const normalizedSearch = search.trim().toLocaleLowerCase();
         renderDocuments(normalizedSearch
             ? documentsCache.filter((item) => item.filename.toLocaleLowerCase().includes(normalizedSearch))
             : documentsCache);
         renderOverviewDocuments(documentsCache);
+        if (window.InfoWeaveFeatures) {
+            window.InfoWeaveFeatures.renderAssistantDocSelector();
+        }
     } catch (error) {
         documentsCache = [];
+        window.documentsCache = [];
         list.replaceChildren(makeParagraph(`Could not load documents: ${error.message}`, "empty-state"));
         document.getElementById("document-count").textContent = "—";
         document.getElementById("processed-count").textContent = "—";
@@ -328,6 +362,8 @@ function showDocumentDetails(item) {
         ["Uploaded", item.uploaded_at ? formatDate(item.uploaded_at) : "Unavailable"],
         ["Status", formatProcessingStatus(item.processing_status)],
         ["Indexed passages", String(item.chunk_count || 0)],
+        ["Pages", item.page_count ? String(item.page_count) : "—"],
+        ["Summary status", item.summary_status || "pending"],
         ["Document reference", item.id]
     ].forEach(([label, value]) => {
         const cell = document.createElement("div");
@@ -339,6 +375,9 @@ function showDocumentDetails(item) {
         grid.appendChild(cell);
     });
     container.append(title, grid);
+    if (window.InfoWeaveFeatures) {
+        window.InfoWeaveFeatures.appendSummarySection(container, item);
+    }
     document.getElementById("document-dialog").showModal();
 }
 
@@ -350,6 +389,10 @@ async function handleDocumentDelete(item, button) {
         await deleteDocument(item.id);
         setDocumentFeedback(`${item.filename} was deleted.`, "feedback-success");
         await Promise.all([loadDocuments(document.getElementById("document-search").value), loadIntelligence()]);
+        if (window.InfoWeaveFeatures) {
+            window.InfoWeaveFeatures.loadDashboardAnalytics();
+            window.InfoWeaveFeatures.loadTasks();
+        }
     } catch (error) {
         button.disabled = false;
         button.textContent = "Delete";

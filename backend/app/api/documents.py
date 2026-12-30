@@ -1,22 +1,23 @@
-
 import logging
 
-from fastapi import APIRouter, UploadFile, File, HTTPException, Depends, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.document import Document, DocumentAnalysis
+from app.models.summary import DocumentSummary
 from app.schemas.nlp import NLPRequest
-from app.services.nlp_processor import analyze_text
+from app.services.activity_service import log_activity
 from app.services.document_processor import extract_text
 from app.services.huggingface_processor import analyze_with_huggingface
+from app.services.nlp_processor import analyze_text
 from app.services.vector_store import delete_document_chunks
 
 
 router = APIRouter(
     prefix="/api/v1/documents",
-    tags=["Documents"]
+    tags=["Documents"],
 )
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,9 @@ def serialize_document(document: Document) -> dict:
         ),
         "processing_status": document.processing_status,
         "chunk_count": document.chunk_count,
+        "page_count": document.page_count,
+        "summary_status": document.summary_status or "pending",
+        "error_message": document.error_message,
     }
 
 
@@ -92,6 +96,7 @@ def delete_document(document_id: str, db: Session = Depends(get_db)):
             detail="Document is still being processed.",
         )
 
+    filename = document.filename
     document.processing_status = "deleting"
     db.commit()
 
@@ -107,7 +112,11 @@ def delete_document(document_id: str, db: Session = Depends(get_db)):
     analysis = db.get(DocumentAnalysis, document_id)
     if analysis:
         db.delete(analysis)
+    summary = db.get(DocumentSummary, document_id)
+    if summary:
+        db.delete(summary)
     db.delete(document)
+    log_activity(db, "document_deleted", f"Document deleted: {filename}")
     try:
         db.commit()
     except Exception as error:
@@ -130,7 +139,7 @@ async def upload_document(file: UploadFile = File(...)):
     if not file.filename:
         raise HTTPException(
             status_code=400,
-            detail="No filename provided."
+            detail="No filename provided.",
         )
 
     try:
@@ -138,7 +147,7 @@ async def upload_document(file: UploadFile = File(...)):
 
         extracted_text = extract_text(
             file.filename,
-            file_content
+            file_content,
         )
 
         return {
@@ -147,20 +156,20 @@ async def upload_document(file: UploadFile = File(...)):
             "file_type": file.filename.split(".")[-1].lower(),
             "characters_extracted": len(extracted_text),
             "preview": extracted_text[:500],
-            "extracted_text": extracted_text
+            "extracted_text": extracted_text,
         }
 
     except ValueError as error:
         raise HTTPException(
             status_code=400,
-            detail=str(error)
+            detail=str(error),
         )
 
     except Exception:
         logger.exception("Document extraction failed")
         raise HTTPException(
             status_code=500,
-            detail="Document extraction failed. Check backend logs."
+            detail="Document extraction failed. Check backend logs.",
         )
 
     finally:
@@ -180,14 +189,14 @@ async def analyze_document(request: NLPRequest):
     except ValueError as error:
         raise HTTPException(
             status_code=400,
-            detail=str(error)
+            detail=str(error),
         )
 
     except Exception:
         logger.exception("NLP processing failed")
         raise HTTPException(
             status_code=500,
-            detail="NLP processing failed. Check backend logs."
+            detail="NLP processing failed. Check backend logs.",
         )
 
 
@@ -201,7 +210,7 @@ async def process_document(file: UploadFile = File(...)):
     if not file.filename:
         raise HTTPException(
             status_code=400,
-            detail="No filename provided."
+            detail="No filename provided.",
         )
 
     try:
@@ -209,7 +218,7 @@ async def process_document(file: UploadFile = File(...)):
 
         extracted_text = extract_text(
             file.filename,
-            file_content
+            file_content,
         )
 
         nlp_result = analyze_text(extracted_text)
@@ -220,20 +229,20 @@ async def process_document(file: UploadFile = File(...)):
             "file_type": file.filename.split(".")[-1].lower(),
             "characters_extracted": len(extracted_text),
             "extracted_text": extracted_text,
-            "nlp_analysis": nlp_result
+            "nlp_analysis": nlp_result,
         }
 
     except ValueError as error:
         raise HTTPException(
             status_code=400,
-            detail=str(error)
+            detail=str(error),
         )
 
     except Exception:
         logger.exception("Document processing failed")
         raise HTTPException(
             status_code=500,
-            detail="Document processing failed. Check backend logs."
+            detail="Document processing failed. Check backend logs.",
         )
 
     finally:
@@ -253,19 +262,19 @@ async def analyze_huggingface(request: NLPRequest):
     except ValueError as error:
         raise HTTPException(
             status_code=400,
-            detail=str(error)
+            detail=str(error),
         )
 
     except RuntimeError as error:
         logger.exception("Hugging Face analysis unavailable")
         raise HTTPException(
             status_code=503,
-            detail=str(error)
+            detail=str(error),
         )
 
     except Exception:
         logger.exception("Hugging Face analysis failed")
         raise HTTPException(
             status_code=500,
-            detail="Hugging Face analysis failed. Check backend logs."
+            detail="Hugging Face analysis failed. Check backend logs.",
         )

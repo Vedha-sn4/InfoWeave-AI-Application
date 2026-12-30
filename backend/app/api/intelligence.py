@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -7,9 +8,12 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.document import Document, DocumentAnalysis
+from app.services.knowledge_graph_service import sync_graph_for_document
+from app.services.task_service import sync_tasks_from_analysis
 
 
 router = APIRouter(prefix="/api/v1/intelligence", tags=["Intelligence"])
+logger = logging.getLogger(__name__)
 
 
 class AnalysisSaveRequest(BaseModel):
@@ -59,4 +63,24 @@ def save_intelligence(
             )
         )
     db.commit()
-    return {"success": True, "document_id": request.document_id}
+
+    # Keep Tasks and Knowledge Graph synchronized automatically (never fails save)
+    tasks_sync = None
+    graph_sync = None
+    try:
+        tasks_sync = sync_tasks_from_analysis(db, document, request.analysis)
+    except Exception:
+        db.rollback()
+        logger.exception("Task sync failed for document %s", document.id)
+    try:
+        graph_sync = sync_graph_for_document(db, document, request.analysis)
+    except Exception:
+        db.rollback()
+        logger.exception("Graph sync failed for document %s", document.id)
+
+    return {
+        "success": True,
+        "document_id": request.document_id,
+        "tasks_sync": tasks_sync,
+        "graph_sync": graph_sync,
+    }

@@ -32,6 +32,13 @@ class Document(Base):
         nullable=True,
     )
     chunk_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    summary_status: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+        default="pending",
+    )
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class DocumentAnalysis(Base):
