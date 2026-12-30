@@ -649,3 +649,153 @@ progress { width: 100%; height: 7px; accent-color: var(--violet); }
     .chat-input button { min-width: 82px; font-size: 13.5px; }
     .graph-canvas-wrap { height: 400px; }
 }
+
+/* =====================================================================
+   Intelligence Tab Entity List Readability Refinement
+   Scoped strictly to #page-intelligence so no other tab is affected.
+   Preserves existing palette, icons, cards, borders and layout.
+   ===================================================================== */
+
+#page-intelligence .intelligence-toolbar {
+    gap: 12px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    flex-wrap: wrap;
+}
+#page-intelligence .intelligence-toolbar label {
+    font-weight: 600;
+    color: var(--text);
+}
+#page-intelligence .intelligence-toolbar select {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 13.5px;
+}
+#page-intelligence .intelligence-toolbar .icon-button {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+}
+#page-intelligence .period-label {
+    min-width: 124px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+#page-intelligence .insights-grid {
+    gap: 16px;
+}
+#page-intelligence .insight-card {
+    padding: 20px;
+}
+#page-intelligence .insight-heading {
+    gap: 11px;
+    padding-bottom: 14px;
+}
+#page-intelligence .insight-symbol {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+    flex: 0 0 auto;
+}
+#page-intelligence .insight-heading h3 {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -.2px;
+    color: var(--text);
+    line-height: 1.3;
+}
+#page-intelligence .insight-count {
+    min-width: 28px;
+    padding: 3px 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #5e5970;
+}
+
+#page-intelligence .insight-list {
+    gap: 11px;
+    padding-top: 14px;
+}
+#page-intelligence .insight-item {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #f0edf5;
+    border-radius: 10px;
+    background: #fcfbfe;
+}
+#page-intelligence .insight-item-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+#page-intelligence .insight-kind-label {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--violet-soft);
+    color: var(--violet-dark);
+    font-size: 12px;
+    font-weight: 700;
+    vertical-align: baseline;
+}
+#page-intelligence .insight-context {
+    margin-top: 6px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #5e5970;
+    overflow-wrap: anywhere;
+}
+#page-intelligence .insight-meta {
+    gap: 7px 8px;
+    margin-top: 9px;
+}
+#page-intelligence .insight-meta span {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #f4f1f8;
+    color: #4f4a5f;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+#page-intelligence .source-reference {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    color: var(--violet-dark);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+#page-intelligence .insight-empty {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+@media (max-width: 1120px) {
+    #page-intelligence .insight-heading h3 { font-size: 16px; }
+    #page-intelligence .insight-item-text { font-size: 14.5px; }
+}
+@media (max-width: 680px) {
+    #page-intelligence .insight-card { padding: 16px; }
+    #page-intelligence .insight-heading h3 { font-size: 15.5px; }
+    #page-intelligence .insight-item { padding: 11px 12px; }
+    #page-intelligence .insight-item-text { font-size: 14.5px; }
+    #page-intelligence .insight-context { font-size: 13px; }
+    #page-intelligence .insight-meta span { font-size: 12px; }
+    #page-intelligence .source-reference { font-size: 12.5px; }
+    #page-intelligence .intelligence-toolbar { font-size: 13px; gap: 8px; }
+    #page-intelligence .intelligence-toolbar select { font-size: 13px; max-width: 150px; }
+}

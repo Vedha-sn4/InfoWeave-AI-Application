@@ -658,7 +658,15 @@ function renderInsightList(elementId, entries, emptyMessage) {
         row.className = "insight-item";
         const text = document.createElement("span");
         text.className = "insight-item-text";
-        text.textContent = `${entry.kind ? `${entry.kind}: ` : ""}${entry.text || ""}`;
+        if (entry.kind) {
+            const kindBadge = document.createElement("span");
+            kindBadge.className = "insight-kind-label";
+            kindBadge.textContent = entry.kind;
+            text.appendChild(kindBadge);
+            text.appendChild(document.createTextNode(entry.text || ""));
+        } else {
+            text.textContent = entry.text || "";
+        }
         row.appendChild(text);
         if (entry.context && entry.context !== entry.text) {
             const context = document.createElement("span");
