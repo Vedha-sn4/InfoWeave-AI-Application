@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2fb">
+    <meta name="description" content="Your private information, connected and ready to use.">
+    <title>InfoWeave AI | Personal Intelligence</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="site-header">
+            <a class="brand" href="#overview" aria-label="InfoWeave AI Overview">
+                <span class="brand-mark" aria-hidden="true">i</span>
+                <span class="brand-name">InfoWeave <span>AI</span></span>
+            </a>
+            <nav class="top-navigation" aria-label="Main navigation">
+                <a class="nav-link active" href="#overview" data-page-link="overview" aria-current="page">Overview</a>
+                <a class="nav-link" href="#documents" data-page-link="documents">Documents</a>
+                <a class="nav-link" href="#assistant" data-page-link="assistant">AI Assistant</a>
+                <a class="nav-link" href="#intelligence" data-page-link="intelligence">Intelligence</a>
+                <a class="nav-link" href="#settings" data-page-link="settings">Settings</a>
+            </nav>
+            <div class="header-tools">
+                <span class="connection-pill"><span class="status-dot" aria-hidden="true"></span><span id="connection-label">Connecting</span></span>
+                <button class="avatar-button" id="profile-shortcut" type="button" aria-label="Open settings">IW</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">YOUR PRIVATE KNOWLEDGE WORKSPACE</p>
+                    <h1 id="page-title">Overview</h1>
+                </div>
+                <span class="backend-label" id="backend-status" role="status">Checking backend…</span>
+            </div>
+
+            <section class="page-section active" id="page-overview" data-page="overview">
+                <div class="hero-card">
+                    <div class="hero-copy">
+                        <span class="hero-kicker">YOUR SECOND BRAIN, IN SYNC</span>
+                        <h2>Your information,<br><span>beautifully connected.</span></h2>
+                        <p>Bring your documents together. Find the detail you need, when you need it.</p>
+                    </div>
+                    <button class="primary-button" type="button" data-open-page="documents">＋ Add a document</button>
+                    <div class="hero-decoration" aria-hidden="true"></div>
+                </div>
+
+                <div class="stats-grid" aria-label="Workspace statistics">
+                    <article class="stat-card"><span class="stat-icon">▤</span><p>Total documents</p><strong id="document-count">—</strong><small id="document-stat-foot">In your workspace</small></article>
+                    <article class="stat-card"><span class="stat-icon success">✓</span><p>Processed</p><strong id="processed-count">—</strong><small>Ready for AI search</small></article>
+                    <article class="stat-card"><span class="stat-icon">◷</span><p>Recent uploads</p><strong class="stat-value-small" id="recent-upload-value">—</strong><small id="recent-upload-detail">No recent uploads</small></article>
+                    <article class="stat-card"><span class="stat-icon success">✦</span><p>Knowledge base</p><strong class="stat-value-small" id="ai-memory-status">Checking</strong><small id="knowledge-detail">Connecting to vector store</small></article>
+                </div>
+
+                <div class="overview-grid">
+                    <section class="panel">
+                        <div class="panel-heading"><div><p class="section-kicker">YOUR LIBRARY</p><h2>Recent uploads</h2></div><button class="text-button" type="button" data-open-page="documents">View all →</button></div>
+                        <div id="overview-documents" class="overview-documents"><p class="empty-state">Loading your library…</p></div>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-heading"><div><p class="section-kicker">PERSONAL INTELLIGENCE</p><h2>Recent insights</h2></div><button class="text-button" type="button" data-open-page="intelligence">Explore →</button></div>
+                        <div id="overview-insights" class="overview-insights"><p class="empty-state">Loading your insights…</p></div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="page-section" id="page-documents" data-page="documents" hidden>
+                <div class="section-intro"><div><p class="eyebrow">YOUR LIBRARY</p><h2>Documents</h2><p>Upload and manage the files that power your private knowledge base.</p></div><button class="primary-button" id="upload-button" type="button">＋ Add documents</button></div>
+                <input type="file" id="document-input" hidden accept=".pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
+                <div class="panel document-panel">
+                    <label class="document-search"><span aria-hidden="true">⌕</span><span class="visually-hidden">Search documents by filename</span><input id="document-search" type="search" placeholder="Search your documents…" autocomplete="off"><kbd>Ctrl K</kbd></label>
+                    <div class="drop-zone" id="drop-zone" tabindex="0" role="group" aria-label="Choose documents to upload or drop files here">
+                        <span class="drop-icon" aria-hidden="true">↑</span><div><strong>Drop files to add them</strong><small>PDF, DOCX or TXT · 10 MB max per file</small></div><button class="secondary-button" id="browse-files" type="button">Browse files</button>
+                    </div>
+                    <div class="upload-progress-wrap" id="upload-progress-wrap" hidden><div class="upload-progress-heading"><span id="upload-progress-label">Preparing upload…</span><span id="upload-progress-percent">0%</span></div><progress id="upload-progress" max="100" value="0">0%</progress></div>
+                    <p id="document-feedback" class="feedback" role="status" aria-live="polite"></p>
+                    <div class="list-heading"><h3>Document history</h3><button class="text-button" id="refresh-documents" type="button">↻ Refresh</button></div>
+                    <div id="recent-documents" class="document-list" aria-live="polite"><p class="empty-state">Loading your library…</p></div>
+                </div>
+            </section>
+
+            <section class="page-section" id="page-assistant" data-page="assistant" hidden>
+                <div class="section-intro"><div><p class="eyebrow">GROUNDED IN YOUR FILES</p><h2>AI Assistant</h2><p>Ask a question and get a concise answer with traceable sources.</p></div><span class="ai-tag"><span></span> RAG ENABLED</span></div>
+                <section class="panel assistant-panel">
+                    <div class="chat-placeholder" id="chat-placeholder"><span class="assistant-mark" aria-hidden="true">✦</span><h3>What would you like to know?</h3><p>Answers are grounded in your indexed documents, with source references kept separate.</p><div class="suggestion-row"><button type="button" class="suggestion-chip">Summarize my latest upload</button><button type="button" class="suggestion-chip">What deadlines should I know about?</button></div></div>
+                    <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Conversation"></div>
+                    <form class="chat-input" id="chat-form"><label class="visually-hidden" for="chat-input">Ask a question about your documents</label><input type="text" id="chat-input" placeholder="Ask anything about your documents…" autocomplete="off" maxlength="2000"><button id="send-button" type="submit"><span>Send</span><span aria-hidden="true">↑</span></button></form>
+                    <p class="chat-disclaimer">Answers are grounded in your documents. Always verify important details.</p>
+                </section>
+            </section>
+
+            <section class="page-section" id="page-intelligence" data-page="intelligence" hidden>
+                <div class="section-intro"><div><p class="eyebrow">PERSONAL INTELLIGENCE</p><h2>Details worth remembering</h2><p>Dates, people, tasks and amounts found in your documents. Nothing is inferred beyond the source text.</p></div></div>
+                <div class="panel intelligence-toolbar">
+                    <label for="intelligence-range">Show</label><select id="intelligence-range"><option value="7">Next 7 days</option><option value="14">Next 14 days</option><option value="30">Next 30 days</option><option value="all" selected>All time</option></select>
+                    <button class="icon-button" id="intelligence-previous" type="button" aria-label="Previous date range">←</button><span id="intelligence-period" class="period-label">All time</span><button class="icon-button" id="intelligence-next" type="button" aria-label="Next date range">→</button>
+                </div>
+                <div class="insights-grid">
+                    <article class="panel insight-card"><div class="insight-heading"><span class="insight-symbol">◎</span><h3>People &amp; organizations</h3><span class="insight-count" id="people-count">0</span></div><div class="insight-list" id="people-insights"></div></article>
+                    <article class="panel insight-card"><div class="insight-heading"><span class="insight-symbol violet">◷</span><h3>Dates &amp; deadlines</h3><span class="insight-count" id="date-count">0</span></div><div class="insight-list" id="date-insights"></div></article>
+                    <article class="panel insight-card"><div class="insight-heading"><span class="insight-symbol amber">✓</span><h3>Tasks &amp; events</h3><span class="insight-count" id="task-count">0</span></div><div class="insight-list" id="task-insights"></div></article>
+                    <article class="panel insight-card"><div class="insight-heading"><span class="insight-symbol green">₹</span><h3>Monetary values</h3><span class="insight-count" id="money-count">0</span></div><div class="insight-list" id="money-insights"></div></article>
+                </div>
+            </section>
+
+            <section class="page-section" id="page-settings" data-page="settings" hidden>
+                <div class="section-intro"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Settings</h2><p>Manage your profile, preferences and account security.</p></div></div>
+                <section class="panel auth-panel" id="auth-panel">
+                    <div class="panel-heading"><div><p class="section-kicker">SECURE ACCOUNT</p><h2 id="auth-title">Sign in to your account</h2></div></div>
+                    <p class="settings-note">Create a password-protected account to save personal settings. Passwords are never stored in plaintext.</p>
+                    <form id="auth-form" class="settings-form auth-form">
+                        <label>Login email<input name="login_email" type="email" required autocomplete="username"></label>
+                        <label>Password<input name="password" type="password" required minlength="12" autocomplete="current-password"></label>
+                        <label id="confirm-password-field" hidden>Confirm password<input name="confirm_password" type="password" minlength="12" autocomplete="new-password"></label>
+                        <p class="form-feedback" id="auth-feedback" role="status"></p>
+                        <div class="form-actions"><button class="primary-button" id="auth-submit" type="submit">Sign in</button><button class="text-button" id="auth-mode-toggle" type="button">Create an account</button></div>
+                    </form>
+                </section>
+
+                <div id="settings-content" hidden>
+                    <form id="profile-form" class="settings-layout">
+                        <section class="panel settings-card">
+                            <div class="panel-heading"><div><p class="section-kicker">PROFILE</p><h2>Personal information</h2></div></div>
+                            <div class="profile-picture-row"><div class="profile-preview" id="profile-preview">IW</div><div><label class="secondary-button file-label">Choose picture<input id="profile-picture-input" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><small>PNG, JPEG or WebP · up to 2 MB</small></div></div>
+                            <div class="settings-form">
+                                <label>Name<input name="name" maxlength="120"></label><label>Preferred name<input name="preferred_name" maxlength="120"></label>
+                                <label>Contact email<input name="email" type="email" maxlength="254"></label><label>Occupation<input name="occupation" maxlength="160"></label>
+                                <label class="full-field">Organization<input name="organization" maxlength="160"></label>
+                            </div>
+                        </section>
+                        <section class="panel settings-card">
+                            <div class="panel-heading"><div><p class="section-kicker">PREFERENCES</p><h2>Personalization</h2></div></div>
+                            <div class="settings-form">
+                                <label>Time zone<select name="time_zone" id="time-zone-select"></select></label>
+                                <label>Date format<select name="date_format"><option value="local">Use device locale</option><option value="MDY">MM/DD/YYYY</option><option value="DMY">DD/MM/YYYY</option><option value="YMD">YYYY-MM-DD</option></select></label>
+                            </div>
+                            <fieldset class="preference-group"><legend>Notifications</legend><label class="toggle-row"><span>Product updates</span><input type="checkbox" name="product_updates"></label><label class="toggle-row"><span>Security alerts</span><input type="checkbox" name="security_alerts"></label></fieldset>
+                            <p class="form-feedback" id="profile-feedback" role="status"></p><button class="primary-button" type="submit">Save personal settings</button>
+                        </section>
+                    </form>
+                    <section class="panel settings-card account-card">
+                        <div class="panel-heading"><div><p class="section-kicker">ACCOUNT MANAGEMENT</p><h2>Login &amp; password</h2></div><button class="text-button danger-text" id="logout-button" type="button">Log out</button></div>
+                        <form id="account-form" class="settings-form compact-form"><label>Login email<input name="login_email" type="email" required maxlength="254"></label><button class="secondary-button" type="submit">Update login email</button></form>
+                        <form id="password-form" class="settings-form compact-form"><label>Current password<input name="current_password" type="password" required autocomplete="current-password"></label><label>New password<input name="new_password" type="password" required minlength="12" autocomplete="new-password"></label><button class="secondary-button" type="submit">Change password</button></form>
+                        <p class="form-feedback" id="account-feedback" role="status"></p>
+                    </section>
+                    <section class="panel settings-card account-card">
+                        <div class="panel-heading"><div><p class="section-kicker">SECURITY</p><h2>Active sessions</h2></div></div>
+                        <p class="settings-note">Review account sessions and revoke any you no longer recognize.</p><div id="session-list" class="session-list"></div>
+                    </section>
+                    <section class="panel settings-card danger-card">
+                        <div class="panel-heading"><div><p class="section-kicker">IRREVERSIBLE</p><h2>Delete account</h2></div></div>
+                        <p class="settings-note">Permanently remove your account and its sessions. Your document library and Qdrant vectors will remain unchanged.</p>
+                        <form id="delete-account-form" class="settings-form compact-form"><label>Current password<input name="current_password" type="password" required autocomplete="current-password"></label><label>Type DELETE to confirm<input name="confirmation" required autocomplete="off"></label><button class="danger-button" type="submit">Delete account</button></form>
+                    </section>
+                </div>
+            </section>
+
+            <footer class="footer"><span>InfoWeave AI</span><span>Private by design · Your documents stay in your workspace</span></footer>
+        </main>
+    </div>
+    <dialog id="document-dialog" class="detail-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close document details">×</button></form><div id="document-detail-content"></div></dialog>
+    <script src="js/api.js?v=3"></script>
+    <script src="js/dashboard.js?v=5"></script>
+    <script src="js/main.js?v=2"></script>
+</body>
+</html>

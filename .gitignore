@@ -1,0 +1,51 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Local vector database and runtime data
+backend/data/qdrant/
+backend/data/uploads/
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs and temp
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Cloudflare tunnel credentials
+.cloudflared/
+*.pem
+*.key
+cert.pem
+credentials.json
+
+# Vercel local cache
+.vercel/
